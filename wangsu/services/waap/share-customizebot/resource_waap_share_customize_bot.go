@@ -37,7 +37,7 @@ func ResourceWaapShareCustomizeBot() *schema.Resource {
 			"bot_act": {
 				Type:        schema.TypeString,
 				Required:    true,
-				Description: "Actions.<br/>BLOCK: block<br/>LOG: log<br/>ACCEPT: release",
+				Description: "Action, only BLOCK, DELAY, JS_CHALLENGE or JSC action is allowed when BOT_SCORE condition is included.<br/>BLOCK: block<br/>LOG: log<br/>ACCEPT: release<br/>DELAY: delay<br/>JS_CHALLENGE: JavaScript challenge<br/>JSC: interactive challenge",
 			},
 			"condition_list": {
 				Type:        schema.TypeList,
@@ -48,7 +48,7 @@ func ResourceWaapShareCustomizeBot() *schema.Resource {
 						"condition_name": {
 							Type:        schema.TypeString,
 							Required:    true,
-							Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path",
+							Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>HEADER_ORDER: Request Header Order<br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path<br/>TCP_FINGERPRINT: TCP Fingerprint<br/>BOT_SCORE: Bot Score",
 						},
 						"condition_value_list": {
 							Type:        schema.TypeList,
@@ -62,12 +62,18 @@ func ResourceWaapShareCustomizeBot() *schema.Resource {
 						"condition_func": {
 							Type:        schema.TypeString,
 							Required:    true,
-							Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character",
+							Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character<br/>GREATER_EQUAL: Greater than or equal to<br/>LESS_EQUAL: Less than or equal to",
 						},
 						"condition_key": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Description: "Request header name.",
+						},
+						"condition_key_wildcard": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Computed:    true,
+							Description: "Whether the request header key matches the wildcard character. TRUE indicates a match, while FALSE indicates a mismatch.",
 						},
 					},
 				},
@@ -113,7 +119,9 @@ func resourceWaapShareCustomizeBotCreate(ctx context.Context, data *schema.Resou
 		for i, condition := range conditionList {
 			conditionMap := condition.(map[string]interface{})
 			addCondition := &waapShareCustomizeBot.AddShareCustomizeBotTFRequestConditionList{}
-			if conditionName, ok := conditionMap["condition_name"].(string); ok && conditionName != "" {
+			conditionName := ""
+			if v, ok := conditionMap["condition_name"].(string); ok && v != "" {
+				conditionName = v
 				addCondition.ConditionName = &conditionName
 			}
 			if conditionFunc, ok := conditionMap["condition_func"].(string); ok && conditionFunc != "" {
@@ -121,6 +129,11 @@ func resourceWaapShareCustomizeBotCreate(ctx context.Context, data *schema.Resou
 			}
 			if conditionKey, ok := conditionMap["condition_key"].(string); ok && conditionKey != "" {
 				addCondition.ConditionKey = &conditionKey
+			}
+			if conditionName == "HEADER" {
+				if conditionKeyWildcard, ok := conditionMap["condition_key_wildcard"].(string); ok && conditionKeyWildcard != "" {
+					addCondition.ConditionKeyWildcard = &conditionKeyWildcard
+				}
 			}
 			if conditionValues, ok := conditionMap["condition_value_list"].([]interface{}); ok {
 				conditionValueList := make([]*string, len(conditionValues))
@@ -222,6 +235,14 @@ func resourceWaapShareCustomizeBotRead(ctx context.Context, data *schema.Resourc
 					}(),
 					"condition_value_list": cond.ConditionValueList,
 				}
+				if cond.ConditionName != nil && *cond.ConditionName == "HEADER" {
+					conditions[i]["condition_key_wildcard"] = func() string {
+						if cond.ConditionKeyWildcard != nil {
+							return *cond.ConditionKeyWildcard
+						}
+						return ""
+					}()
+				}
 			}
 			_ = data.Set("condition_list", conditions)
 		}
@@ -263,7 +284,9 @@ func resourceWaapShareCustomizeBotUpdate(ctx context.Context, data *schema.Resou
 			condMap := condition.(map[string]interface{})
 			updateCondition := &waapShareCustomizeBot.UpdateShareCustomizeBotTFRequestConditionList{}
 
-			if conditionName, ok := condMap["condition_name"].(string); ok {
+			conditionName := ""
+			if v, ok := condMap["condition_name"].(string); ok {
+				conditionName = v
 				updateCondition.ConditionName = &conditionName
 			}
 			if conditionFunc, ok := condMap["condition_func"].(string); ok {
@@ -271,6 +294,11 @@ func resourceWaapShareCustomizeBotUpdate(ctx context.Context, data *schema.Resou
 			}
 			if conditionKey, ok := condMap["condition_key"].(string); ok {
 				updateCondition.ConditionKey = &conditionKey
+			}
+			if conditionName == "HEADER" {
+				if conditionKeyWildcard, ok := condMap["condition_key_wildcard"].(string); ok {
+					updateCondition.ConditionKeyWildcard = &conditionKeyWildcard
+				}
 			}
 			if conditionValueList, ok := condMap["condition_value_list"].([]interface{}); ok {
 				values := make([]*string, len(conditionValueList))

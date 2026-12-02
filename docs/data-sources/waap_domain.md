@@ -17,7 +17,7 @@ Use this data source to query domain information.This data source allows you to 
 
 ```hcl
 resource "wangsu_waap_domain" "example" {
-  target_domains = ["waap.czp", "waap.czp2"]
+  target_domains = ["waap.demo.com", "waap.demo2.com"]
 
   waf_defend_config {
     rule_update_mode = "AUTO"
@@ -59,11 +59,15 @@ resource "wangsu_waap_domain" "example" {
   bot_manage_config {
     config_switch   = "OFF"
     public_bots_act = "BLOCK"
-    ai_bots_act     = "BLOCK"
     web_risk_config {
       act = "BLOCK"
     }
     absolute_bots_act = "BLOCK"
+  }
+
+  ai_crawler_config {
+    config_switch = "OFF"
+    ai_bots_act   = "BLOCK"
   }
 
   rate_limit_config {
@@ -84,6 +88,7 @@ data "wangsu_waap_domain" "demo" {
 
 ### Optional
 
+- `ai_crawler_switch` (String) AI crawler control module switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled
 - `api_defend_switch` (String) API security switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled
 - `block_switch` (String) IP/Geo blocking switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled
 - `bot_manage_switch` (String) Bot management switch, if not specified, it means all the status.<br/>ON: Enabled<br/>OFF: Disabled
@@ -106,6 +111,7 @@ data "wangsu_waap_domain" "demo" {
 
 Read-Only:
 
+- `ai_crawler_switch` (String)
 - `api_defend_switch` (String)
 - `block_switch` (String)
 - `bot_manage_switch` (String)

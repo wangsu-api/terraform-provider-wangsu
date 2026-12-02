@@ -49,5 +49,6 @@ Read-Only:
 
 - `condition_func` (String)
 - `condition_key` (String)
+- `condition_key_wildcard` (String)
 - `condition_name` (String)
 - `condition_value_list` (List of String)

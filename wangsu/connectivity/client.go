@@ -12,6 +12,7 @@ import (
 	"github.com/wangsu-api/wangsu-sdk-go/wangsu/securitypolicy"
 	"github.com/wangsu-api/wangsu-sdk-go/wangsu/ssl/certificate"
 	userManage "github.com/wangsu-api/wangsu-sdk-go/wangsu/usermanage"
+	waapAiCrawler "github.com/wangsu-api/wangsu-sdk-go/wangsu/waap/ai_crawler"
 	waapBot "github.com/wangsu-api/wangsu-sdk-go/wangsu/waap/bot"
 	waapBotSceneWhitelist "github.com/wangsu-api/wangsu-sdk-go/wangsu/waap/bot-scene-whitelist"
 	waapCustomizerule "github.com/wangsu-api/wangsu-sdk-go/wangsu/waap/customizerule"
@@ -43,6 +44,7 @@ type WangSuClient struct {
 	waapShareWhitelistConn        *waapShareWhitelist.Client
 	waapShareCustomizeruleConn    *waapShareCustomizerule.Client
 	waapWAFConn                   *waapWAF.Client
+	waapAiCrawlerConn             *waapAiCrawler.Client
 	waapBotConn                   *waapBot.Client
 	waapDDoSProtectionConn        *waapDDoSProtection.Client
 	waapPreDeployConn             *waapPreDeploy.Client
@@ -184,6 +186,16 @@ func (me *WangSuClient) UseWaapWAFClient() *waapWAF.Client {
 	me.waapWAFConn, _ = waapWAF.NewClient(me.Credential, me.HttpProfile)
 
 	return me.waapWAFConn
+}
+
+func (me *WangSuClient) UseWaapAiCrawlerClient() *waapAiCrawler.Client {
+	if me.waapAiCrawlerConn != nil {
+		return me.waapAiCrawlerConn
+	}
+
+	me.waapAiCrawlerConn, _ = waapAiCrawler.NewClient(me.Credential, me.HttpProfile)
+
+	return me.waapAiCrawlerConn
 }
 
 func (me *WangSuClient) UseWaapBotClient() *waapBot.Client {

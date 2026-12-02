@@ -20,23 +20,6 @@ resource "wangsu_waap_bot_config" "demo" {
   domain = "www.example.com"
 
   general_strategy {
-    ai_bots {
-      bot_category = "ai_assistant"
-      action       = "NO_USE"
-    }
-    ai_bots {
-      bot_category = "ai_data_scraper"
-      action       = "NO_USE"
-    }
-    ai_bots {
-      bot_category = "ai_search_crawler"
-      action       = "NO_USE"
-    }
-    ai_bots {
-      bot_category = "undocumented_ai_agent"
-      action       = "NO_USE"
-    }
-
     public_bots {
       bot_category = "feed_fetcher"
       action       = "ACCEPT"
@@ -74,18 +57,19 @@ resource "wangsu_waap_bot_config" "demo" {
     }
 
     likely_bots {
-      action = "LOG"
+      action = "JS_CHALLENGE"
     }
   }
 
   web_config {
-    act                        = "NO_USE"
-    browser_analyse_switch     = "ON"
-    auto_tool_switch           = "ON"
-    crack_analyse_switch       = "ON"
-    page_debug_switch          = "OFF"
-    interaction_analyse_switch = "OFF"
-    ajax_exception_switch      = "ON"
+    act                          = "NO_USE"
+    browser_analyse_switch       = "ON"
+    auto_tool_switch             = "ON"
+    crack_analyse_switch         = "ON"
+    page_debug_switch            = "OFF"
+    interaction_analyse_switch   = "OFF"
+    ajax_exception_switch        = "ON"
+    static_file_exception_switch = "ON"
   }
 
   traffic_detection {
@@ -121,19 +105,9 @@ resource "wangsu_waap_bot_config" "demo" {
 Optional:
 
 - `absolute_bots_act` (String) Definite Bots actions. NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.
-- `ai_bots` (Block List) AI Bots configuration. (see [below for nested schema](#nestedblock--general_strategy--ai_bots))
 - `bot_tagging` (Block List) Bot Tagging.Header keys are case-insensitive and must be unique. (see [below for nested schema](#nestedblock--general_strategy--bot_tagging))
 - `likely_bots` (Block List, Max: 1) Likely Bots configuration. (see [below for nested schema](#nestedblock--general_strategy--likely_bots))
 - `public_bots` (Block List) Public Bots configuration. (see [below for nested schema](#nestedblock--general_strategy--public_bots))
-
-<a id="nestedblock--general_strategy--ai_bots"></a>
-### Nested Schema for `general_strategy.ai_bots`
-
-Required:
-
-- `action` (String) Actions. <br/>NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.
-- `bot_category` (String) AI Bots categories.
-
 
 <a id="nestedblock--general_strategy--bot_tagging"></a>
 ### Nested Schema for `general_strategy.bot_tagging`
@@ -185,3 +159,4 @@ Optional:
 - `crack_analyse_switch` (String) Cracking the behavior detection function switch.<br/>ON: Enable<br/>OFF: Disable
 - `interaction_analyse_switch` (String) Interactive behavior verification function switch.<br/>ON: Enable<br/>OFF: Disable
 - `page_debug_switch` (String) Page anti-debugging function switch.<br/>ON: Enable<br/>OFF: Disable
+- `static_file_exception_switch` (String) Static file request exception switch.<br/>ON: exception<br/>OFF: no exception.

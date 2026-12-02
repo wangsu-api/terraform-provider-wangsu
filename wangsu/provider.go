@@ -15,6 +15,7 @@ import (
 	monitorRule "github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/monitor/rule"
 	"github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/ssl/certificate"
 	"github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/ssl/certificateapplication"
+	waapAiCrawler "github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/waap/ai_crawler"
 	waapBot "github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/waap/bot"
 	waapBotSceneWhitelist "github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/waap/bot-scene-whitelist"
 	waapCustomizerule "github.com/wangsu-api/terraform-provider-wangsu/wangsu/services/waap/customizerule"
@@ -104,6 +105,7 @@ func Provider() *schema.Provider {
 			"wangsu_waap_waf_config":                  waapWAF.ResourceWaapWafConfig(),
 			"wangsu_waap_waf_rule_exception":          waapWAF.ResourceWaapWafRuleException(),
 			"wangsu_waap_threat_intelligence_config":  waapIntelligence.ResourceWaapThreatIntelligence(),
+			"wangsu_waap_ai_crawler":                  waapAiCrawler.ResourceWaapAiCrawler(),
 			"wangsu_waap_bot_config":                  waapBot.ResourceWaapBot(),
 			"wangsu_monitor_realtime_rule":            monitorRule.ResourceMonitorRealtimeRule(),
 			"wangsu_iam_policy":                       policy.ResourceIamPolicy(),
@@ -140,6 +142,8 @@ func Provider() *schema.Provider {
 			"wangsu_waap_waf_configs":                   waapWAF.DataSourceWaapWAF(),
 			"wangsu_waap_ddos_protection_configs":       waapDDoSProtection.DataSourceWaapDDoSProtection(),
 			"wangsu_waap_threat_intelligence_configs":   waapIntelligence.DataSourceWaapThreatIntelligence(),
+			"wangsu_waap_ai_crawlers":                   waapAiCrawler.DataSourceWaapAiCrawlers(),
+			"wangsu_waap_ai_crawler_status":             waapAiCrawler.DataSourceWaapAiCrawlerStatus(),
 			"wangsu_waap_bot_configs":                   waapBot.DataSourceWaapBot(),
 			"wangsu_monitor_realtime_rules_detail":      monitorRule.DataSourceMonitorRealtimeRuleDetail(),
 			"wangsu_iam_policy_detail":                  policy.ResourceIamPolicyDetail(),

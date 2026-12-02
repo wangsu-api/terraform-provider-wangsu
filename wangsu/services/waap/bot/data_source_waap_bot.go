@@ -55,25 +55,6 @@ func DataSourceWaapBot() *schema.Resource {
 										MaxItems:    1,
 										Elem: &schema.Resource{
 											Schema: map[string]*schema.Schema{
-												"ai_bots": {
-													Type:        schema.TypeList,
-													Required:    true,
-													Description: "AI Bots configuration.",
-													Elem: &schema.Resource{
-														Schema: map[string]*schema.Schema{
-															"bot_category": {
-																Type:        schema.TypeString,
-																Required:    true,
-																Description: "AI Bots categories.",
-															},
-															"action": {
-																Type:        schema.TypeString,
-																Required:    true,
-																Description: "Actions.<br/>NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.",
-															},
-														},
-													},
-												},
 												"public_bots": {
 													Type:        schema.TypeList,
 													Required:    true,
@@ -235,6 +216,11 @@ func DataSourceWaapBot() *schema.Resource {
 													Required:    true,
 													Description: "Ajax request exception function switch.<br/>ON: Enable<br/>OFF: Disable",
 												},
+												"static_file_exception_switch": {
+													Type:        schema.TypeString,
+													Required:    true,
+													Description: "Static file request exception switch.<br/>ON: exception<br/>OFF: no exception.",
+												},
 											},
 										},
 									},
@@ -362,7 +348,7 @@ func DataSourceWaapBot() *schema.Resource {
 															"condition_name": {
 																Type:        schema.TypeString,
 																Required:    true,
-																Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots",
+																Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots<br/>TCP_FINGERPRINT: TCP Fingerprint",
 															},
 															"condition_value_list": {
 																Type:        schema.TypeList,
@@ -375,7 +361,7 @@ func DataSourceWaapBot() *schema.Resource {
 															"condition_func": {
 																Type:        schema.TypeString,
 																Required:    true,
-																Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not Contains<br/>NONE:Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Regular does not match<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character<br/><br/>When conditionName is IP_IPS, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is JA3, the value can be:EQUAL,NOT_EQUAL<br/>When conditionName is JA4, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD<br/>When conditionName is UA, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,NONE,REGEX,NOT_REGEX,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD <br/>When conditionName is HEADER, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,NONE,REGEX,NOT_REGEX,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD <br/>When conditionName is ASN, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is CLIENT_GROUP, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is PUBLIC_BOT, the value can be:EQUAL,NOT_EQUAL",
+																Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not Contains<br/>NONE:Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Regular does not match<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character<br/><br/>When conditionName is IP_IPS, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is JA3, the value can be:EQUAL,NOT_EQUAL<br/>When conditionName is JA4, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD<br/>When conditionName is TCP_FINGERPRINT, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD<br/>When conditionName is UA, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,NONE,REGEX,NOT_REGEX,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD <br/>When conditionName is HEADER, the value can be:EQUAL,NOT_EQUAL,CONTAIN,NOT_CONTAIN,NONE,REGEX,NOT_REGEX,START_WITH,END_WITH,WILDCARD,NOT_WILDCARD <br/>When conditionName is ASN, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is CLIENT_GROUP, the value can be:EQUAL,NOT_EQUAL <br/>When conditionName is PUBLIC_BOT, the value can be:EQUAL,NOT_EQUAL",
 															},
 															"condition_key": {
 																Type:        schema.TypeString,
@@ -476,18 +462,6 @@ func parseResponseData(configList []*waapBot.GetBotManagementConfigResponseDataC
 				"absolute_bots_act": tea.StringValue(config.GeneralStrategy.AbsoluteBotsAct),
 			}
 
-			// AI Bots
-			if config.GeneralStrategy.AiBots != nil {
-				aiBots := make([]interface{}, len(config.GeneralStrategy.AiBots))
-				for i, aiBot := range config.GeneralStrategy.AiBots {
-					aiBots[i] = map[string]interface{}{
-						"bot_category": tea.StringValue(aiBot.BotCategory),
-						"action":       tea.StringValue(aiBot.Action),
-					}
-				}
-				generalStrategy["ai_bots"] = aiBots
-			}
-
 			// Public Bots
 			if config.GeneralStrategy.PublicBots != nil {
 				publicBots := make([]interface{}, len(config.GeneralStrategy.PublicBots))
@@ -528,13 +502,14 @@ func parseResponseData(configList []*waapBot.GetBotManagementConfigResponseDataC
 		// Parse web config
 		if config.WebConfig != nil {
 			webConfig := map[string]interface{}{
-				"act":                        tea.StringValue(config.WebConfig.Act),
-				"browser_analyse_switch":     tea.StringValue(config.WebConfig.BrowserAnalyseSwitch),
-				"auto_tool_switch":           tea.StringValue(config.WebConfig.AutoToolSwitch),
-				"crack_analyse_switch":       tea.StringValue(config.WebConfig.CrackAnalyseSwitch),
-				"page_debug_switch":          tea.StringValue(config.WebConfig.PageDebugSwitch),
-				"interaction_analyse_switch": tea.StringValue(config.WebConfig.InteractionAnalyseSwitch),
-				"ajax_exception_switch":      tea.StringValue(config.WebConfig.AjaxExceptionSwitch),
+				"act":                          tea.StringValue(config.WebConfig.Act),
+				"browser_analyse_switch":       tea.StringValue(config.WebConfig.BrowserAnalyseSwitch),
+				"auto_tool_switch":             tea.StringValue(config.WebConfig.AutoToolSwitch),
+				"crack_analyse_switch":         tea.StringValue(config.WebConfig.CrackAnalyseSwitch),
+				"page_debug_switch":            tea.StringValue(config.WebConfig.PageDebugSwitch),
+				"interaction_analyse_switch":   tea.StringValue(config.WebConfig.InteractionAnalyseSwitch),
+				"ajax_exception_switch":        tea.StringValue(config.WebConfig.AjaxExceptionSwitch),
+				"static_file_exception_switch": tea.StringValue(config.WebConfig.StaticFileExceptionSwitch),
 			}
 
 			// JS Exception List

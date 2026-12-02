@@ -13,12 +13,24 @@ provider "wangsu" {
 
 resource "wangsu_waap_share_customizebot" "demo" {
   bot_name         = "test"
-  bot_act          = "LOG"
+  bot_act          = "JS_CHALLENGE"
   bot_description  = "desc"
   rela_domain_list = ["waap.example.com"]
   condition_list {
+    condition_name       = "BOT_SCORE"
+    condition_value_list = ["50"]
+    condition_func       = "GREATER_EQUAL"
+    condition_key        = ""
+  }
+  condition_list {
     condition_name       = "ASN"
     condition_value_list = ["1233"]
+    condition_func       = "EQUAL"
+    condition_key        = ""
+  }
+  condition_list {
+    condition_name       = "TCP_FINGERPRINT"
+    condition_value_list = ["65535:1460:6:m_n_w_n_n_t_s_e"]
     condition_func       = "EQUAL"
     condition_key        = ""
   }

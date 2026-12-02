@@ -39,26 +39,6 @@ func ResourceWaapBot() *schema.Resource {
 				Description: "General policies.",
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
-						"ai_bots": {
-							Type:        schema.TypeList,
-							Optional:    true,
-							Computed:    true,
-							Description: "AI Bots configuration.",
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
-									"bot_category": {
-										Type:        schema.TypeString,
-										Required:    true,
-										Description: "AI Bots categories.",
-									},
-									"action": {
-										Type:        schema.TypeString,
-										Required:    true,
-										Description: "Actions. <br/>NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.",
-									},
-								},
-							},
-						},
 						"public_bots": {
 							Type:        schema.TypeList,
 							Optional:    true,
@@ -172,6 +152,12 @@ func ResourceWaapBot() *schema.Resource {
 							Optional:    true,
 							Computed:    true,
 							Description: "Ajax request exception function switch.<br/>ON: Enable<br/>OFF: Disable",
+						},
+						"static_file_exception_switch": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Computed:    true,
+							Description: "Static file request exception switch.<br/>ON: exception<br/>OFF: no exception.",
 						},
 					},
 				},
@@ -322,22 +308,11 @@ func readWaapBotResponseData(data *schema.ResourceData, response *waapBot.GetBot
 		generalStrategy := make([]interface{}, 1)
 		strategy := map[string]interface{}{}
 
-		aiBotsTfIds := make(map[string]struct{})
 		publicBotsTfIds := make(map[string]struct{})
 		if configList, ok := data.GetOk("general_strategy"); ok {
 			if configListInterface, ok := configList.([]interface{}); ok {
 				for _, configItem := range configListInterface {
 					if configMap, ok := configItem.(map[string]interface{}); ok {
-						// Extract ids from ai_bots
-						if aiBots, ok := configMap["ai_bots"].([]interface{}); ok {
-							for _, bot := range aiBots {
-								if botMap, ok := bot.(map[string]interface{}); ok {
-									if id, ok := botMap["bot_category"].(string); ok {
-										aiBotsTfIds[id] = struct{}{}
-									}
-								}
-							}
-						}
 						// Extract ids from public_bots
 						if publicBots, ok := configMap["public_bots"].([]interface{}); ok {
 							for _, bot := range publicBots {
@@ -351,21 +326,6 @@ func readWaapBotResponseData(data *schema.ResourceData, response *waapBot.GetBot
 					}
 				}
 			}
-		}
-
-		// AI Bots
-		if botData.GeneralStrategy.AiBots != nil {
-			aiBots := make([]interface{}, 0)
-			for _, bot := range botData.GeneralStrategy.AiBots {
-				var id = tea.StringValue(bot.BotCategory)
-				if _, exists := aiBotsTfIds[id]; len(aiBotsTfIds) == 0 || exists {
-					aiBots = append(aiBots, map[string]interface{}{
-						"bot_category": id,
-						"action":       tea.StringValue(bot.Action),
-					})
-				}
-			}
-			strategy["ai_bots"] = aiBots
 		}
 
 		// Public Bots
@@ -415,13 +375,14 @@ func readWaapBotResponseData(data *schema.ResourceData, response *waapBot.GetBot
 	if botData.WebConfig != nil {
 		webConfig := make([]interface{}, 1)
 		config := map[string]interface{}{
-			"act":                        tea.StringValue(botData.WebConfig.Act),
-			"browser_analyse_switch":     tea.StringValue(botData.WebConfig.BrowserAnalyseSwitch),
-			"auto_tool_switch":           tea.StringValue(botData.WebConfig.AutoToolSwitch),
-			"crack_analyse_switch":       tea.StringValue(botData.WebConfig.CrackAnalyseSwitch),
-			"page_debug_switch":          tea.StringValue(botData.WebConfig.PageDebugSwitch),
-			"interaction_analyse_switch": tea.StringValue(botData.WebConfig.InteractionAnalyseSwitch),
-			"ajax_exception_switch":      tea.StringValue(botData.WebConfig.AjaxExceptionSwitch),
+			"act":                          tea.StringValue(botData.WebConfig.Act),
+			"browser_analyse_switch":       tea.StringValue(botData.WebConfig.BrowserAnalyseSwitch),
+			"auto_tool_switch":             tea.StringValue(botData.WebConfig.AutoToolSwitch),
+			"crack_analyse_switch":         tea.StringValue(botData.WebConfig.CrackAnalyseSwitch),
+			"page_debug_switch":            tea.StringValue(botData.WebConfig.PageDebugSwitch),
+			"interaction_analyse_switch":   tea.StringValue(botData.WebConfig.InteractionAnalyseSwitch),
+			"ajax_exception_switch":        tea.StringValue(botData.WebConfig.AjaxExceptionSwitch),
+			"static_file_exception_switch": tea.StringValue(botData.WebConfig.StaticFileExceptionSwitch),
 		}
 
 		webConfig[0] = config
@@ -452,21 +413,6 @@ func parseWaapBotRequestData(data *schema.ResourceData) *waapBot.UpdateBotManage
 			if len(generalStrategyList) == 1 {
 				generalStrategyMap := generalStrategyList[0].(map[string]interface{})
 				var generalStrategy = &waapBot.UpdateBotManagementConfigRequestGeneralStrategy{}
-
-				// AI Bots
-				if data.HasChange("general_strategy.0.ai_bots") {
-					if aiBots, ok := generalStrategyMap["ai_bots"].([]interface{}); ok {
-						aiBotsConfig := make([]*waapBot.UpdateBotManagementConfigRequestGeneralStrategyAiBots, len(aiBots))
-						for i, bot := range aiBots {
-							botMap := bot.(map[string]interface{})
-							aiBotsConfig[i] = &waapBot.UpdateBotManagementConfigRequestGeneralStrategyAiBots{
-								BotCategory: tea.String(botMap["bot_category"].(string)),
-								Action:      tea.String(botMap["action"].(string)),
-							}
-						}
-						generalStrategy.AiBots = aiBotsConfig
-					}
-				}
 
 				// Public Bots
 				if data.HasChange("general_strategy.0.public_bots") {
@@ -526,13 +472,14 @@ func parseWaapBotRequestData(data *schema.ResourceData) *waapBot.UpdateBotManage
 			if len(webConfigList) == 1 {
 				webConfigMap := webConfigList[0].(map[string]interface{})
 				var webConfig = &waapBot.UpdateBotManagementConfigRequestWebConfig{
-					Act:                      tea.String(webConfigMap["act"].(string)),
-					BrowserAnalyseSwitch:     tea.String(webConfigMap["browser_analyse_switch"].(string)),
-					AutoToolSwitch:           tea.String(webConfigMap["auto_tool_switch"].(string)),
-					CrackAnalyseSwitch:       tea.String(webConfigMap["crack_analyse_switch"].(string)),
-					PageDebugSwitch:          tea.String(webConfigMap["page_debug_switch"].(string)),
-					InteractionAnalyseSwitch: tea.String(webConfigMap["interaction_analyse_switch"].(string)),
-					AjaxExceptionSwitch:      tea.String(webConfigMap["ajax_exception_switch"].(string)),
+					Act:                       tea.String(webConfigMap["act"].(string)),
+					BrowserAnalyseSwitch:      tea.String(webConfigMap["browser_analyse_switch"].(string)),
+					AutoToolSwitch:            tea.String(webConfigMap["auto_tool_switch"].(string)),
+					CrackAnalyseSwitch:        tea.String(webConfigMap["crack_analyse_switch"].(string)),
+					PageDebugSwitch:           tea.String(webConfigMap["page_debug_switch"].(string)),
+					InteractionAnalyseSwitch:  tea.String(webConfigMap["interaction_analyse_switch"].(string)),
+					AjaxExceptionSwitch:       tea.String(webConfigMap["ajax_exception_switch"].(string)),
+					StaticFileExceptionSwitch: tea.String(webConfigMap["static_file_exception_switch"].(string)),
 				}
 
 				request.WebConfig = webConfig

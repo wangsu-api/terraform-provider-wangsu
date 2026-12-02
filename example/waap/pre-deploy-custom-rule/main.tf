@@ -21,7 +21,7 @@ resource "wangsu_waap_pre_deploy_custom_rule" "demo" {
     scene       = "WEB"
     act         = "BLOCK"
 
-    conditions {
+    condition {
 
       method_conditions {
         match_type     = "EQUAL"
@@ -88,6 +88,13 @@ resource "wangsu_waap_pre_deploy_custom_rule" "demo" {
         match_type       = "EQUAL"
         key              = "id"
         value_list       = ["123", "456"]
+        key_match_wildcard = "FALSE"
+      }
+
+      query_string_conditions {
+        match_type       = "CONTAIN"
+        key              = "search"
+        value_list       = ["test"]
         key_match_wildcard = "FALSE"
       }
 

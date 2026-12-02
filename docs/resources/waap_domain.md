@@ -17,7 +17,7 @@ Accessing domains limit 100 at once
 
 ```hcl
 resource "wangsu_waap_domain" "example" {
-  target_domains = ["waap.czp", "waap.czp2"]
+  target_domains = ["waap.demo.com", "waap.demo2.com"]
 
   waf_defend_config {
     rule_update_mode = "AUTO"
@@ -59,12 +59,16 @@ resource "wangsu_waap_domain" "example" {
   bot_manage_config {
     config_switch   = "OFF"
     public_bots_act = "BLOCK"
-    ai_bots_act     = "BLOCK"
     web_risk_config {
       act = "BLOCK"
     }
     absolute_bots_act = "BLOCK"
     likely_bots_act   = "LOG"
+  }
+
+  ai_crawler_config {
+    config_switch = "OFF"
+    ai_bots_act   = "BLOCK"
   }
 
   rate_limit_config {
@@ -87,6 +91,7 @@ data "wangsu_waap_domain" "demo" {
 
 ### Optional
 
+- `ai_crawler_config` (Block List, Max: 1) AI crawler control. (see [below for nested schema](#nestedblock--ai_crawler_config))
 - `api_defend_config` (Block List) API security. (see [below for nested schema](#nestedblock--api_defend_config))
 - `block_config` (Block List) IP/Geo blocking. (see [below for nested schema](#nestedblock--block_config))
 - `bot_manage_config` (Block List, Max: 1) Bot Management. (see [below for nested schema](#nestedblock--bot_manage_config))
@@ -101,14 +106,21 @@ data "wangsu_waap_domain" "demo" {
 
 - `id` (String) The ID of this resource.
 
+<a id="nestedblock--ai_crawler_config"></a>
+### Nested Schema for `ai_crawler_config`
+
+Required:
+
+- `ai_bots_act` (String) AI Bots action.<br/>NO_USE: Not Used.<br/>LOG: Log.<br/>BLOCK: Deny.<br/>ACCEPT: Release.
+- `config_switch` (String) AI crawler control module switch.<br/>ON: Enabled<br/>OFF: Disabled
+
+
 <a id="nestedblock--api_defend_config"></a>
 ### Nested Schema for `api_defend_config`
 
 Required:
 
-- `config_switch` (String) API security switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) API security switch.<br/>ON: Enabled<br/>OFF: Disabled
 
 
 <a id="nestedblock--block_config"></a>
@@ -116,9 +128,7 @@ OFF: Disabled
 
 Required:
 
-- `config_switch` (String) IP/Geo switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) IP/Geo switch.<br/>ON: Enabled<br/>OFF: Disabled
 
 
 <a id="nestedblock--bot_manage_config"></a>
@@ -126,42 +136,21 @@ OFF: Disabled
 
 Required:
 
-- `absolute_bots_act` (String) Definite Bots action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG: Log<br/>
-- `ai_bots_act` (String) AI Bots action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG: Log<br/>
-- `config_switch` (String) Bot management switch.<br/>
-ON:Enabled<br/>
-OFF:Disabled<br/>
-- `public_bots_act` (String) Public Bots action.<br/>
-NO_USE: not used<br/>
-BLOCK: Deny<br/>
-LOG: Log<br/>
-ACCEPT: Skip<br/>
+- `absolute_bots_act` (String) Definite Bots action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG: Log
+- `config_switch` (String) Bot management switch.<br/>ON:Enabled<br/>OFF:Disabled
+- `public_bots_act` (String) Public Bots action.<br/>NO_USE: not used<br/>BLOCK: Deny<br/>LOG: Log<br/>ACCEPT: Skip
 - `web_risk_config` (Block List, Min: 1, Max: 1) Browser Bot defense. (see [below for nested schema](#nestedblock--bot_manage_config--web_risk_config))
 
 Optional:
 
-- `likely_bots_act` (String) Likely Bots action.<br/>
-NO_USE: Not Used<br/>
-LOG: Log<br/>
-BLOCK: Deny<br/>
-JS_CHALLENGE: JavaScript Challenge<br/>
-JSC: Interactive Challenge<br/>
+- `likely_bots_act` (String) Likely Bots action.<br/>NO_USE: Not Used<br/>LOG: Log<br/>BLOCK: Deny<br/>JS_CHALLENGE: JavaScript Challenge<br/>JSC: Interactive Challenge
 
 <a id="nestedblock--bot_manage_config--web_risk_config"></a>
 ### Nested Schema for `bot_manage_config.web_risk_config`
 
 Required:
 
-- `act` (String) Action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG: Log
+- `act` (String) Action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG: Log
 
 
 
@@ -170,9 +159,7 @@ LOG: Log
 
 Required:
 
-- `config_switch` (String) Custom rules switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) Custom rules switch.<br/>ON: Enabled<br/>OFF: Disabled
 
 
 <a id="nestedblock--dms_defend_config"></a>
@@ -180,16 +167,9 @@ OFF: Disabled
 
 Required:
 
-- `ai_switch` (String) DDoS AI intelligent protection switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
-- `config_switch` (String) DDoS protection switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
-- `protection_mode` (String) DDoS protection mode.<br/>
-LOOSE: Loose, blocks specific known attacks by default, AI engine only enables adaptive protection when it detects that attacks are significantly impacting the website availability, which has a very low false positives. <br/>
-MODERATE: Moderate (Recommended), can effectively protect against common attacks and adapt to most business scenarios.<br/>
-STRICT: Strict,enable strict protection policies for attacks, which may lead to some false positives.
+- `ai_switch` (String) DDoS AI intelligent protection switch.<br/>ON: Enabled<br/>OFF: Disabled
+- `config_switch` (String) DDoS protection switch.<br/>ON: Enabled<br/>OFF: Disabled
+- `protection_mode` (String) DDoS protection mode.<br/>LOOSE: Loose<br/>MODERATE: Moderate<br/>STRICT: Strict
 
 
 <a id="nestedblock--intelligence_config"></a>
@@ -197,9 +177,7 @@ STRICT: Strict,enable strict protection policies for attacks, which may lead to 
 
 Required:
 
-- `config_switch` (String) Threat intelligence switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) Threat intelligence switch.<br/>ON: Enabled<br/>OFF: Disabled
 - `info_cate_act` (Block List, Min: 1) Attack risk type action. (see [below for nested schema](#nestedblock--intelligence_config--info_cate_act))
 
 <a id="nestedblock--intelligence_config--info_cate_act"></a>
@@ -207,18 +185,9 @@ OFF: Disabled
 
 Required:
 
-- `attack_source` (String) Attack resource risk action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG: Log
-- `industry` (String) Industry attack risk action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG: Log
-- `spec_attack` (String) Specific attack risk action.<br/>
-NO_USE: Not used<br/>
-BLOCK: Deny<br/>
-LOG:Log
+- `attack_source` (String) Attack resource risk action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG: Log
+- `industry` (String) Industry attack risk action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG: Log
+- `spec_attack` (String) Specific attack risk action.<br/>NO_USE: Not used<br/>BLOCK: Deny<br/>LOG:Log
 
 
 
@@ -227,9 +196,7 @@ LOG:Log
 
 Required:
 
-- `config_switch` (String) Rate limiting switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) Rate limiting switch.<br/>ON: Enabled<br/>OFF: Disabled
 
 
 <a id="nestedblock--waf_defend_config"></a>
@@ -237,15 +204,9 @@ OFF: Disabled
 
 Required:
 
-- `config_switch` (String) WAF protection switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
-- `defend_mode` (String) WAF protection Mode.<br/>
-BLOCK: Interception<br/>
-LOG: Observation
-- `rule_update_mode` (String) Ruleset pattern.<br/>
-MANUAL: Manual<br/>
-AUTO: Automatic
+- `config_switch` (String) WAF protection switch.<br/>ON: Enabled<br/>OFF: Disabled
+- `defend_mode` (String) WAF protection Mode.<br/>BLOCK: Interception<br/>LOG: Observation
+- `rule_update_mode` (String) Ruleset pattern. <br/>MANUAL: Manual<br/>AUTO: Automatic
 
 
 <a id="nestedblock--whitelist_config"></a>
@@ -253,6 +214,4 @@ AUTO: Automatic
 
 Required:
 
-- `config_switch` (String) Whitelist switch.<br/>
-ON: Enabled<br/>
-OFF: Disabled
+- `config_switch` (String) Whitelist switch.<br/>ON: Enabled<br/>OFF: Disabled

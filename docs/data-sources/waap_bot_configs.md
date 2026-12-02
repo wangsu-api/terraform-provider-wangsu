@@ -86,19 +86,9 @@ Read-Only:
 Read-Only:
 
 - `absolute_bots_act` (String)
-- `ai_bots` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--general_strategy--ai_bots))
 - `bot_tagging` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--general_strategy--bot_tagging))
 - `likely_bots` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--general_strategy--likely_bots))
 - `public_bots` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--general_strategy--public_bots))
-
-<a id="nestedobjatt--data--config_list--general_strategy--ai_bots"></a>
-### Nested Schema for `data.config_list.general_strategy.ai_bots`
-
-Read-Only:
-
-- `action` (String)
-- `bot_category` (String)
-
 
 <a id="nestedobjatt--data--config_list--general_strategy--bot_tagging"></a>
 ### Nested Schema for `data.config_list.general_strategy.bot_tagging`
@@ -174,6 +164,7 @@ Read-Only:
 - `interaction_rule_list` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--web_config--interaction_rule_list))
 - `js_exception_list` (List of Object) (see [below for nested schema](#nestedobjatt--data--config_list--web_config--js_exception_list))
 - `page_debug_switch` (String)
+- `static_file_exception_switch` (String)
 
 <a id="nestedobjatt--data--config_list--web_config--interaction_rule_list"></a>
 ### Nested Schema for `data.config_list.web_config.interaction_rule_list`

@@ -13,9 +13,15 @@ Use this resource to create a Custom bot for shared configurations.
 ```hcl
 resource "wangsu_waap_share_customizebot" "demo" {
   bot_name        = "test"
-  bot_act         = "LOG"
+  bot_act         = "JS_CHALLENGE"
   bot_description = "desc"
   rela_domain_list = ["waap.example1.com", "waap.example2.com"]
+  condition_list {
+    condition_name = "BOT_SCORE"
+    condition_value_list = ["50"]
+    condition_func = "GREATER_EQUAL"
+    condition_key  = ""
+  }
   condition_list {
     condition_name = "IP_IPS"
     condition_value_list = ["1.1.1.1"]
@@ -34,10 +40,13 @@ data "wangsu_waap_share_customizebots" "demo" {
 
 ### Required
 
-- `bot_act` (String) Actions.
+- `bot_act` (String) Action, only BLOCK, DELAY, JS_CHALLENGE or JSC action is allowed when BOT_SCORE condition is included.
 BLOCK: block
 LOG: log
 ACCEPT: release
+DELAY: delay
+JS_CHALLENGE: JavaScript challenge
+JSC: interactive challenge
 - `bot_name` (String) Rule name.
 - `condition_list` (Block List, Min: 1) Matching conditions. (see [below for nested schema](#nestedblock--condition_list))
 
@@ -55,10 +64,11 @@ ACCEPT: release
 
 Required:
 
-- `condition_func` (String) Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character
-- `condition_name` (String) Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path
+- `condition_func` (String) Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character<br/>GREATER_EQUAL: Greater than or equal to<br/>LESS_EQUAL: Less than or equal to
+- `condition_name` (String) Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>HEADER_ORDER: Request Header Order<br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path<br/>TCP_FINGERPRINT: TCP Fingerprint<br/>BOT_SCORE: Bot Score
 - `condition_value_list` (List of String) Condition value list.
 
 Optional:
 
 - `condition_key` (String) Request header name.
+- `condition_key_wildcard` (String) Whether the request header key matches the wildcard character. TRUE indicates a match, while FALSE indicates a mismatch.

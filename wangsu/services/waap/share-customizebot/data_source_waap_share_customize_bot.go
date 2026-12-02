@@ -45,7 +45,7 @@ func DataSourceShareCustomizeBot() *schema.Resource {
 						"bot_act": {
 							Type:        schema.TypeString,
 							Computed:    true,
-							Description: "Actions.<br/>BLOCK: block<br/>LOG: log<br/>ACCEPT: release",
+							Description: "Actions.<br/>BLOCK: block<br/>LOG: log<br/>ACCEPT: release<br/>DELAY: delay<br/>JS_CHALLENGE: JavaScript challenge<br/>JSC: interactive challenge",
 						},
 						"condition_list": {
 							Type:        schema.TypeList,
@@ -56,7 +56,7 @@ func DataSourceShareCustomizeBot() *schema.Resource {
 									"condition_name": {
 										Type:        schema.TypeString,
 										Computed:    true,
-										Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path",
+										Description: "Matching condition name. <br/>IP_IPS: IP/IP segment <br/>JA3: JA3 Fingerprint<br/>JA4: JA4 Fingerprint<br/>UA: User-agent <br/>HEADER: Request Header <br/>HEADER_ORDER: Request Header Order<br/>ASN: AS Number <br/>CLIENT_GROUP: Client Group <br/>PUBLIC_BOT: Public Bots <br/>PATH: Path<br/>TCP_FINGERPRINT: TCP Fingerprint<br/>BOT_SCORE: Bot Score<br/>UA_LEN: User-agent Length",
 									},
 									"condition_value_list": {
 										Type:        schema.TypeList,
@@ -70,12 +70,17 @@ func DataSourceShareCustomizeBot() *schema.Resource {
 									"condition_func": {
 										Type:        schema.TypeString,
 										Computed:    true,
-										Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character",
+										Description: "Matching condition function.<br/>EQUAL: Equals<br/>NOT_EQUAL: Does not equal<br/>CONTAIN: Contains<br/>NOT_CONTAIN: Does not contain<br/>NONE: Empty or non-existent<br/>REGEX: Regex match<br/>NOT_REGEX: Does not match regex<br/>START_WITH: Starts with<br/>END_WITH: Ends with<br/>WILDCARD: Wildcard matches, * represents zero or more arbitrary characters, ? represents any single character<br/>NOT_WILDCARD: Wildcard does not match, * represents zero or more arbitrary characters, ? represents any single character<br/>GREATER_EQUAL: Greater than or equal to<br/>LESS_EQUAL: Less than or equal to<br/>LARGE_THAN: Greater than<br/>LESS_THAN: Less than",
 									},
 									"condition_key": {
 										Type:        schema.TypeString,
 										Computed:    true,
 										Description: "Request header name.",
+									},
+									"condition_key_wildcard": {
+										Type:        schema.TypeString,
+										Computed:    true,
+										Description: "Whether the request header key matches the wildcard character. TRUE indicates a match, while FALSE indicates a mismatch.",
 									},
 								},
 							},
@@ -143,6 +148,14 @@ func dataSourceShareCustomizeBotRead(ctx context.Context, data *schema.ResourceD
 						}(),
 						"condition_func":       *cond.ConditionFunc,
 						"condition_value_list": cond.ConditionValueList,
+					}
+					if cond.ConditionName != nil && *cond.ConditionName == "HEADER" {
+						conditions[i]["condition_key_wildcard"] = func() string {
+							if cond.ConditionKeyWildcard != nil {
+								return *cond.ConditionKeyWildcard
+							}
+							return ""
+						}()
 					}
 				}
 			}
